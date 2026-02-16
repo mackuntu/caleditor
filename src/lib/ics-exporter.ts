@@ -3,14 +3,14 @@ import { CalendarEvent, EventColor, RecurrenceRule, TimezoneId } from "@/app/pag
 
 // Map our colors to Outlook category names
 const COLOR_TO_CATEGORY: Record<EventColor, string> = {
-  blue: "Blue Category",
-  purple: "Purple Category",
-  red: "Red Category",
-  yellow: "Yellow Category",
-  green: "Green Category",
-  orange: "Orange Category",
-  cyan: "Blue Category",
-  pink: "Purple Category",
+  blue: "Blue category",
+  purple: "Purple category",
+  red: "Red category",
+  yellow: "Yellow category",
+  green: "Green category",
+  orange: "Orange category",
+  cyan: "Blue category",
+  pink: "Purple category",
 };
 
 // VTIMEZONE definitions for common timezones
