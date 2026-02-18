@@ -1,13 +1,15 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { EventInput } from "@fullcalendar/core";
 import Calendar from "@/components/Calendar";
 import EventModal from "@/components/EventModal";
 import FileUpload from "@/components/FileUpload";
 import ExportMenu from "@/components/ExportMenu";
+import ShareButton from "@/components/ShareButton";
 import UnsavedChangesDialog from "@/components/UnsavedChangesDialog";
 import { exportToICS, downloadFile } from "@/lib/ics-exporter";
+import { deserializeEvents } from "@/lib/url-sharing";
 
 export type EventColor = "blue" | "purple" | "red" | "yellow" | "green" | "orange" | "cyan" | "pink";
 
@@ -62,6 +64,31 @@ export default function Home() {
   const [isDirty, setIsDirty] = useState(false);
   const [showUnsavedDialog, setShowUnsavedDialog] = useState(false);
   const [pendingFile, setPendingFile] = useState<{ events: CalendarEvent[]; filename: string } | null>(null);
+
+  // Capture hash before React Strict Mode can double-run the effect and find it cleared.
+  const shareHash = useRef(typeof window !== "undefined" ? window.location.hash : "");
+
+  useEffect(() => {
+    const hash = shareHash.current;
+    if (!hash || !hash.startsWith("#data=")) return;
+    shareHash.current = ""; // prevent double-processing
+
+    const encoded = hash.slice("#data=".length);
+    if (!encoded) return;
+
+    try {
+      const sharedEvents = deserializeEvents(encoded);
+      if (sharedEvents.length > 0) {
+        setEvents(sharedEvents);
+        setCurrentFilename("shared-calendar.ics");
+        setIsDirty(false);
+      }
+    } catch (err) {
+      console.error("Failed to load shared calendar:", err);
+      alert("Could not load shared calendar data: " + (err instanceof Error ? err.message : String(err)));
+    }
+    history.replaceState(null, "", window.location.pathname);
+  }, []);
 
   const loadFile = useCallback((newEvents: CalendarEvent[], filename: string) => {
     setEvents(newEvents);
@@ -191,6 +218,7 @@ export default function Home() {
                 Save
               </button>
               <ExportMenu events={events} filename={currentFilename} onSaved={handleSaveAsCompleted} />
+              <ShareButton events={events} />
             </div>
           </div>
         </div>
